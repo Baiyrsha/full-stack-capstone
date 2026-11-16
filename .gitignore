@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+data/raw/
+*.gguf
+*.onnx
+*.npz
+# runtime artefacts (regenerated)
+logs/*.jsonl
+metrics/eval.json
+metrics/benchmark.csv
+metrics/feedback_stats.json
+metrics/drift.json
+.pytest_tmp/
+handoff/
