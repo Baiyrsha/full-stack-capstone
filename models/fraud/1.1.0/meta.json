@@ -1,0 +1,25 @@
+{
+  "name": "fraud",
+  "version": "1.1.0",
+  "type": "sklearn-pkl",
+  "artifact": "model.pkl",
+  "positive_class": "1",
+  "labels": {
+    "negative": "legit",
+    "positive": "fraud"
+  },
+  "threshold": 0.5,
+  "input": {
+    "v": 28,
+    "amount": "float >= 0"
+  },
+  "metrics": {
+    "average_precision": 0.9374
+  },
+  "sklearn_version": "1.9.1",
+  "seed": 42,
+  "algorithm": "HistGradientBoosting(class_weight=balanced)",
+  "train_rows": 12393,
+  "train_frauds": 394,
+  "feedback_rows": 0
+}
