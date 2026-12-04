@@ -1,3 +1,4 @@
--r requirements.txt
-pytest==7.4.4
-httpx==0.28.1
+# Зависимости для разработки и скриптов на хосте (make test / eval / monitor / bench)
+-r requirements.txt  # всё из рантайма
+pytest==7.4.4        # тесты
+httpx==0.28.1        # нужен fastapi.testclient.TestClient

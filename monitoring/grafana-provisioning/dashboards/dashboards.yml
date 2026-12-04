@@ -1,0 +1,6 @@
+apiVersion: 1                  # версия формата provisioning Grafana
+providers:
+  - name: fraud                # имя провайдера дашбордов
+    type: file                 # дашборды берутся из файлов
+    options:
+      path: /var/lib/grafana/dashboards  # папка, куда compose монтирует grafana-dashboard.json

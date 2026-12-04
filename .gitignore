@@ -1,14 +1,19 @@
+# кеши Python и pytest
 __pycache__/
 *.pyc
 .pytest_cache/
+# виртуальные окружения
 .venv/
 venv/
+# сырые данные (скачиваются train.py с OpenML, лицензия ODbL — не распространяем)
 data/raw/
+# крупные веса (у нас модели маленькие .pkl и коммитятся; эти форматы — нет)
 *.gguf
 *.onnx
 *.npz
-# runtime artefacts (regenerated)
+# артефакты рантайма (генерируются заново)
 logs/*.jsonl
+feedback.jsonl
 metrics/eval.json
 metrics/benchmark.csv
 metrics/feedback_stats.json
