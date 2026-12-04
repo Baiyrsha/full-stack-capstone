@@ -1,0 +1,14 @@
+# В образ попадают только requirements.txt, serving/ и models/ — остальное исключаем,
+# чтобы контекст сборки был маленьким, а логи/данные не запекались в образ.
+.git
+.github
+.venv
+__pycache__
+.pytest_tmp
+data
+logs
+metrics
+tests
+scripts
+feedback.jsonl
+*.md

@@ -1,0 +1,51 @@
+# Стек платформы P1: сервис + Prometheus (9090) + Grafana (3000), все под linux/arm64.
+services:
+  service:                                # FastAPI-сервис скоринга
+    platform: linux/arm64                 # целевая архитектура — Apple Silicon
+    build: .                              # собрать из Dockerfile в корне
+    ports:
+      - "8000:8000"                       # хост:контейнер — API на localhost:8000
+    environment:                          # пути, которые читает serving/app.py::create_app
+      MODELS_DIR: /app/models
+      PREDICTIONS_LOG: /app/logs/predictions.jsonl
+      FEEDBACK_LOG: /app/feedback.jsonl
+    volumes:
+      # `make run` сначала создаёт эти файлы; иначе Docker создал бы на их месте директории.
+      - ./logs:/app/logs                  # лог предсказаний переживает перезапуск и виден `make monitor` на хосте
+      - ./feedback.jsonl:/app/feedback.jsonl  # то же для feedback
+      - ./models:/app/models:ro           # реестр read-only: новая версия от `make retrain` видна без пересборки
+    restart: unless-stopped               # поднимать после падения
+
+  prometheus:                             # сбор метрик
+    platform: linux/arm64
+    image: prom/prometheus:v3.5.0         # закреплённая версия
+    ports:
+      - "9090:9090"                       # UI и HTTP API Prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro  # конфиг скрейпа
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro          # правила алертов
+      - prometheus-data:/prometheus       # TSDB в именованном томе (удаляется `make clean`)
+    depends_on:
+      - service                           # стартовать после сервиса
+    restart: unless-stopped
+
+  grafana:                                # дашборды
+    platform: linux/arm64
+    image: grafana/grafana:12.1.0         # закреплённая версия
+    ports:
+      - "3000:3000"                       # UI Grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin       # локальные учётные данные (только для локального стенда!)
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana-provisioning/datasources:/etc/grafana/provisioning/datasources:ro  # источник Prometheus
+      - ./monitoring/grafana-provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro    # откуда грузить дашборды
+      - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/grafana-dashboard.json:ro  # сам дашборд
+      - grafana-data:/var/lib/grafana     # состояние Grafana
+    depends_on:
+      - prometheus                        # стартовать после Prometheus
+    restart: unless-stopped
+
+volumes:                                  # именованные тома (удаляются `docker compose down -v`)
+  prometheus-data:
+  grafana-data:

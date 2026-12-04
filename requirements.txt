@@ -1,6 +1,7 @@
-fastapi==0.141.1
-uvicorn==0.54.0
-prometheus-client==0.26.0
-scikit-learn==1.9.1
-numpy==2.4.6
-joblib==1.6.0
+# Зависимости рантайма (ставятся в Docker-образ). Версии закреплены точно — сборка воспроизводима.
+fastapi==0.141.1          # веб-фреймворк сервиса (serving/app.py)
+uvicorn==0.54.0           # ASGI-сервер, запускает FastAPI (CMD в Dockerfile)
+prometheus-client==0.26.0 # счётчики/гистограммы и эндпоинт /metrics
+scikit-learn==1.9.1       # модели; ДОЛЖНА совпадать с версией, которой сохранён model.pkl (см. meta.json)
+numpy==2.4.6              # массивы, PSI
+joblib==1.6.0             # загрузка/сохранение model.pkl

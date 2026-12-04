@@ -1,0 +1,15 @@
+groups:
+  - name: fraud-service                    # группа правил сервиса
+    rules:
+      - alert: ServiceDown                 # таргет перестал отвечать на скрейп
+        expr: up{job="service"} == 0       # up = 0, если последний скрейп не удался
+        for: 1m                            # держится минуту — не реагируем на разовый сбой
+        labels: {severity: page}           # критичность
+        annotations:
+          summary: "fraud service target is down"
+      - alert: CorrectionSpike             # всплеск исправлений от пользователей
+        # больше 5 исправлений за 10 минут: пользователи видят неверные предсказания
+        expr: increase(feedback_corrections_total[10m]) > 5
+        labels: {severity: warn}
+        annotations:
+          summary: "spike in user corrections; run `make monitor` and inspect corrected classes"
