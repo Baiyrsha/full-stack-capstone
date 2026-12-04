@@ -121,7 +121,27 @@ make down                                 # остановить стек
 - Prometheus: http://localhost:9090, таргеты на `/targets`, алерты на `/alerts`;
 - Grafana: http://localhost:3000, логин `admin` / `admin`, дашборд «Fraud service» подключается автоматически.
 
-На Windows без `make` запускайте те же команды напрямую: `docker compose up -d --build`, `python scripts/eval.py` и т.д. Перед первым запуском создайте пустые `feedback.jsonl` и `logs/predictions.jsonl`.
+### Windows (PowerShell)
+
+На Windows интерпретатор обычно называется `python`, а не `python3`, и venv активируется иначе:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # если запрещено: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements-dev.txt
+make eval                             # Makefile сам выберет python, если python3 не найден
+python scripts/simulate.py --n 600 --feedback
+make monitor
+```
+
+Если `make` нет совсем, используйте те же команды напрямую: `docker compose up -d --build`, `python scripts/eval.py` и т.д. Перед первым запуском создайте пустые файлы:
+
+```powershell
+New-Item -ItemType Directory -Force logs
+New-Item -ItemType File -Force feedback.jsonl, logs/predictions.jsonl
+```
+
+Во всех примерах ниже на Windows пишите `python` вместо `python3`.
 
 ---
 
