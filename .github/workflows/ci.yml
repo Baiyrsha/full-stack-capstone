@@ -1,0 +1,27 @@
+name: ci                                   # имя workflow
+on: [push, pull_request]                   # запуск на каждый push и PR
+
+jobs:
+  test-and-gate:                           # тесты + gate регрессии
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # код репозитория
+      - uses: actions/setup-python@v5      # Python
+        with:
+          python-version: "3.11"           # та же версия, что в Dockerfile
+      - run: pip install -r requirements-dev.txt  # зависимости + pytest/httpx
+      - run: make test                     # юнит- и API-тесты
+      - name: Regression gate (direction-aware, fails on >10% regression)
+        run: make eval                     # exit 1 при регрессии -> CI красный
+
+  build-arm64:                             # проверка, что образ собирается под arm64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3  # эмуляция arm64 на x86-раннере
+      - uses: docker/setup-buildx-action@v3  # buildx для мультиплатформенной сборки
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64           # целевая платформа
+          push: false                      # только сборка, без публикации
