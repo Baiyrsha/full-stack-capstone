@@ -1,5 +1,7 @@
-# Базовый образ: slim-Python под arm64 (Apple Silicon iMac). На x86 собирается через эмуляцию.
-FROM --platform=linux/arm64 python:3.11-slim
+# Базовый образ: slim-Python. Платформа linux/arm64 (Apple Silicon iMac) задаётся снаружи:
+# `platform: linux/arm64` в docker-compose.yml и `platforms: linux/arm64` в CI.
+# Константа в FROM --platform даёт предупреждение BuildKit FromPlatformFlagConstDisallowed.
+FROM python:3.11-slim
 
 # не писать .pyc; не буферизовать stdout -> логи сразу видны в `make logs`
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
